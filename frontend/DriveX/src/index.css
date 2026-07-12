@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-teal-900: #16352b;
+  --color-teal-700: #1b4332;
+  --color-teal-500: #2d6a4f;
+  --color-amber-500: #e08e45;
+  --color-cream: #fbf8f2;
+  --font-heading: "Roboto Slab", serif;
+  --font-body: "Inter", sans-serif;
+}
