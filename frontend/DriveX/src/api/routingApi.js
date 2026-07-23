@@ -17,3 +17,4 @@ export async function getDrivingDistance(pointA, pointB) {
     return distanceM/1000;
 
 }
+

@@ -4,8 +4,10 @@ import { getDrivingDistance } from '../api/routingApi.js';
 import LocationPicker from './LocationPicker.jsx';
 import BreakdownResult from '../components/BreakdownResult.jsx';
 import Error from './Error.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function RentForm({vehicleTypes}) {
+    const { token } = useAuth();
     const [form, setForm] = useState({
         vehicleTypeCode: vehicleTypes[0]?.code || '',
         numOfVehicle: 1,
@@ -50,10 +52,10 @@ export default function RentForm({vehicleTypes}) {
 
         try{
             const data = await calculateRent({
-                ...form,
+                ...form, 
                 pickupLocation: pickupPoint?.displayName,
                 dropoffLocation: dropoffPoint?.displayName,
-            });
+            }, token);
             setResult(data);
         } catch(err) {
             setError(err.message)

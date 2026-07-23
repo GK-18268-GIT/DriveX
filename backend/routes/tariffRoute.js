@@ -1,15 +1,16 @@
 import { Router } from "express";
+import { saveBooking, getRecentBookings, getBookingRecordsByUserId } from "../models/booking.model.js";
+import { getVehicleTypes } from "../models/vehicleType.model.js";
+import { authenticate, adminRequired } from "../middleware/auth.middleware.js";
 import RentCalculator from "../calculators/rentCalculator.js"
 import DayTourHireCalculator from "../calculators/dayTourHireCalculator.js";
 import LongTourHireCalculator from "../calculators/longTourHireCalculator.js";
 import TariffFactory from "../factories/tariffFactory.js";
-import {saveBooking} from "../models/booking.model.js";
-import { getVehicleTypes } from "../models/vehicleType.model.js";
 // import { PartySizeExceededError } from "../validation/capacity.validation.js";
 
 const app = Router();
 
-app.post("/rent", async (req, res) => {
+app.post("/rent", authenticate, async (req, res) => {
     try {
         const calculator = new RentCalculator();
         const result = await calculator.calculate(req.body);
@@ -21,6 +22,7 @@ app.post("/rent", async (req, res) => {
             requestPayLoad: req.body,
             breakdown: result.breakdown,
             total: result.breakdown.total,
+            userId: req.user.id,
         });
 
         res.json({
@@ -35,7 +37,7 @@ app.post("/rent", async (req, res) => {
     }
 });
 
-app.post("/hire/day-tour", async (req, res) => {
+app.post("/hire/day-tour", authenticate, async (req, res) => {
     try {
         const calculator = new DayTourHireCalculator();
         const result = await calculator.calculate(req.body);
@@ -47,6 +49,7 @@ app.post("/hire/day-tour", async (req, res) => {
             requestPayLoad: req.body,
             breakdown: result.breakdown,
             total: result.breakdown.total,
+            userId: req.user.id,
         });
 
         res.json({
@@ -61,7 +64,7 @@ app.post("/hire/day-tour", async (req, res) => {
     }
 });
 
-app.post("/hire/long-tour", async (req, res) => {
+app.post("/hire/long-tour", authenticate, async (req, res) => {
     try {
         const calculator = new LongTourHireCalculator();
         const result = await calculator.calculate(req.body);
@@ -73,6 +76,7 @@ app.post("/hire/long-tour", async (req, res) => {
             requestPayLoad: req.body,
             breakdown: result.breakdown,
             total: result.breakdown.total,
+            userId: req.user.id,
         });
 
         res.json({
@@ -100,7 +104,7 @@ app.get("/vehicle-types", async (req, res) => {
 });
 
 app.get("/vehicle-types/:code/packages", async (req, res) => {
-    try{
+    try {
         const packages = await TariffFactory.getPackageListForVehicle(req.params.code);
         res.json(packages)
     } catch(error){
@@ -110,5 +114,27 @@ app.get("/vehicle-types/:code/packages", async (req, res) => {
         })
     }
 });
+
+app.get("/bookingRecords", authenticate, adminRequired, async (req, res) => {
+    try {
+        const records = await getRecentBookings();
+        res.json(records);
+    } catch(error) {
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({
+            error: error.message
+        })
+    }
+}) 
+
+app.get("/my-bookings", authenticate, async (req, res) => {
+    try {
+        const myBooking = await getBookingRecordsByUserId(req.user.id);
+        res.json(myBooking)
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 
 export default app;
