@@ -125,7 +125,7 @@ app.get("/bookingRecords", authenticate, adminRequired, async (req, res) => {
             error: error.message
         })
     }
-}) 
+});
 
 app.get("/my-bookings", authenticate, async (req, res) => {
     try {

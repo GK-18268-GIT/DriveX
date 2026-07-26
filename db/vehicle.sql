@@ -9,7 +9,7 @@ Create Table vehicle_data (--register a new vehicle
     id                 SERIAL Primary Key,
     vehicle_type_id    Integer Not Null References vehicle_types(id),
     vehicle_id         Varchar(30) Unique Not Null, --Auto-generated : 'Bike: B-001', 'Tuk-Tuk: TT: 001', 'Small_car: SC-001', 'Large_car: LC-001', 'Van: V-001' 
-    reg_number         Varchar(10) Unique Not Null, --'ABC-1234'
+    reg_number         Varchar(15) Unique Not Null, --'ABC-1234'
     seater             Integer Not Null
 );
 
@@ -36,13 +36,6 @@ Create Table hire_packages (
     UNIQUE (vehicle_type_id, package_name)
 );
 
-Create Table booking (
-    id                  SERIAL PRIMARY KEY,
-    booking_type        VARCHAR(20) NOT NULL,   -- 'RENT' | 'DAY_TOUR' | 'LONG_TOUR'
-    vehicle_type_id     INTEGER NOT NULL REFERENCES vehicle_types(id),
-    party_size          INTEGER NOT NULL,
-    request_payload     JSONB NOT NULL,          -- the raw request, for traceability
-    breakdown           JSONB NOT NULL,          -- itemized cost lines
-    total               decimal(10, 2) Not Null,
-    created_at          TIMESTAMP NOT NULL DEFAULT NOW()
-);
+ALTER TABLE vehicle_data
+ADD COLUMN image_url VARCHAR(500),
+ADD COLUMN is_active       BOOLEAN NOT NULL DEFAULT true,

@@ -1,6 +1,7 @@
 import express from "express";
 import tariffRoutes from "./routes/tariffRoute.js";
 import authRoutes from './routes/authRouter.js';
+import vehicleRoutes from './routes/vehicleRoute.js';
 import cors from "cors";
 import 'dotenv/config'
 
@@ -17,6 +18,8 @@ app.get("/api/v1", (req, res) => {
 });
 
 app.use('/api/v1/auth', authRoutes);
+
+app.use('/api/v1', vehicleRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`)
